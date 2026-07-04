@@ -22,6 +22,47 @@ namespace BookingManagement.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("BookingManagement.Domain.Entities.AuditLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("ActorUserId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DataSnapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntityType", "EntityId");
+
+                    b.ToTable("AuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("BookingManagement.Domain.Entities.Booking", b =>
                 {
                     b.Property<Guid>("Id")
@@ -36,6 +77,9 @@ namespace BookingManagement.Infrastructure.Migrations
 
                     b.Property<DateTime>("EndDateTime")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("RecurringSeriesId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("ResourceId")
                         .IsRequired()
@@ -60,9 +104,60 @@ namespace BookingManagement.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("RecurringSeriesId");
+
                     b.HasIndex("ResourceId", "StartDateTime", "EndDateTime");
 
                     b.ToTable("Bookings", (string)null);
+                });
+
+            modelBuilder.Entity("BookingManagement.Domain.Entities.RecurringBookingSeries", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Interval")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ResourceId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateOnly>("SeriesEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("SeriesStartDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResourceId");
+
+                    b.ToTable("RecurringSeries", (string)null);
                 });
 
             modelBuilder.Entity("BookingManagement.Domain.Entities.Resource", b =>
@@ -77,6 +172,20 @@ namespace BookingManagement.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("BookingManagement.Domain.Entities.Booking", b =>
+                {
+                    b.HasOne("BookingManagement.Domain.Entities.RecurringBookingSeries", null)
+                        .WithMany()
+                        .HasForeignKey("RecurringSeriesId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BookingManagement.Domain.Entities.Resource", null)
+                        .WithMany()
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BookingManagement.Domain.Entities.RecurringBookingSeries", b =>
                 {
                     b.HasOne("BookingManagement.Domain.Entities.Resource", null)
                         .WithMany()

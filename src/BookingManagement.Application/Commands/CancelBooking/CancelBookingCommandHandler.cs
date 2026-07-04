@@ -1,3 +1,5 @@
+using System.Text.Json;
+using BookingManagement.Application.DTOs;
 using BookingManagement.Application.Exceptions;
 using BookingManagement.Application.Interfaces;
 using BookingManagement.Domain.Entities;
@@ -31,6 +33,11 @@ public class CancelBookingCommandHandler : IRequestHandler<CancelBookingCommand>
         try
         {
             booking.Cancel();
+
+            var snapshot = JsonSerializer.Serialize(BookingDto.FromEntity(booking));
+            var audit = new AuditLog(nameof(Booking), booking.Id, AuditAction.Cancelled, booking.UserId, snapshot);
+            await _unitOfWork.AuditLogs.AddAsync(audit, cancellationToken);
+
             await _unitOfWork.CommitAsync(cancellationToken);
         }
         catch

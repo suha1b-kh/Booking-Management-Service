@@ -1,5 +1,6 @@
 using BookingManagement.Application.Commands.CancelBooking;
 using BookingManagement.Application.Commands.CreateBooking;
+using BookingManagement.Application.Commands.CreateRecurringBooking;
 using BookingManagement.Application.DTOs;
 using BookingManagement.Application.Queries.GetBookingById;
 using BookingManagement.Application.Queries.GetBookings;
@@ -43,5 +44,13 @@ public class BookingsController : ControllerBase
     {
         await _mediator.Send(new CancelBookingCommand(id), cancellationToken);
         return NoContent();
+    }
+
+    [HttpPost("recurring")]
+    public async Task<ActionResult<RecurringBookingResultDto>> CreateRecurring(
+        CreateRecurringBookingCommand command, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(command, cancellationToken);
+        return CreatedAtAction(nameof(Get), null, result);
     }
 }

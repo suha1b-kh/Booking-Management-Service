@@ -9,7 +9,8 @@ public record BookingDto(
     string UserId,
     DateTime StartDateTime,
     DateTime EndDateTime,
-    BookingStatus Status)
+    BookingStatus Status,
+    Guid? RecurringSeriesId)
 {
     public static BookingDto FromEntity(Booking booking) => new(
         booking.Id,
@@ -17,5 +18,6 @@ public record BookingDto(
         booking.UserId,
         booking.StartDateTime,
         booking.EndDateTime,
-        booking.Status);
+        booking.Status,
+        booking.RecurringSeriesId);
 }

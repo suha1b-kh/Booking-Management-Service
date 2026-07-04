@@ -10,4 +10,8 @@ public interface IBookingRepository : IRepository<Booking>
         DateTime end,
         CancellationToken cancellationToken = default);
 
+    Task<bool> HasAnyOverlapAsync(
+        string resourceId,
+        IReadOnlyList<(DateTime Start, DateTime End)> windows,
+        CancellationToken cancellationToken = default);
 }

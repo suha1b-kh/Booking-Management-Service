@@ -24,5 +24,10 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
                .HasForeignKey(b => b.ResourceId)
                .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne<RecurringBookingSeries>()
+               .WithMany()
+               .HasForeignKey(b => b.RecurringSeriesId)
+               .IsRequired(false)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,5 +1,7 @@
 export type BookingStatus = 'Confirmed' | 'Cancelled';
 
+export type RecurrenceFrequency = 'Daily' | 'Weekly' | 'Monthly';
+
 export interface Booking {
   id: string;
   resourceId: string;
@@ -7,6 +9,7 @@ export interface Booking {
   startDateTime: string;
   endDateTime: string;
   status: BookingStatus;
+  recurringSeriesId?: string | null;
 }
 
 export interface CreateBookingRequest {
@@ -14,6 +17,22 @@ export interface CreateBookingRequest {
   userId: string;
   startDateTime: string;
   endDateTime: string;
+}
+
+export interface RecurringBookingRequest {
+  resourceId: string;
+  userId: string;
+  seriesStartDate: string;
+  seriesEndDate: string;
+  startTime: string;
+  endTime: string;
+  frequency: RecurrenceFrequency;
+  interval: number;
+}
+
+export interface RecurringBookingResult {
+  seriesId: string;
+  bookings: Booking[];
 }
 
 export interface PagedResult<T> {

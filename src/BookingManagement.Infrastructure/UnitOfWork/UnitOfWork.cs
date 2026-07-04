@@ -16,10 +16,14 @@ public class UnitOfWork : IUnitOfWork
     {
         _context = context;
         Bookings = new BookingRepository(context);
+        RecurringSeries = new Repository<RecurringBookingSeries>(context);
+        AuditLogs = new Repository<AuditLog>(context);
         Resources = new Repository<Resource>(context);
     }
 
     public IBookingRepository Bookings { get; }
+    public IRepository<RecurringBookingSeries> RecurringSeries { get; }
+    public IRepository<AuditLog> AuditLogs { get; }
     public IRepository<Resource> Resources { get; }
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
