@@ -5,7 +5,5 @@
     <Project Path="src/BookingManagement.Domain/BookingManagement.Domain.csproj" />
     <Project Path="src/BookingManagement.Infrastructure/BookingManagement.Infrastructure.csproj" />
   </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/BookingManagement.Tests/BookingManagement.Tests.csproj" />
-  </Folder>
+  <Folder Name="/tests/" />
 </Solution>

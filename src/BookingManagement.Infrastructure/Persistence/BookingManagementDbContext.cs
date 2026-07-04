@@ -12,8 +12,6 @@ public class BookingManagementDbContext : DbContext
 
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<Resource> Resources => Set<Resource>();
-    public DbSet<RecurringBookingSeries> RecurringSeries => Set<RecurringBookingSeries>();
-    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

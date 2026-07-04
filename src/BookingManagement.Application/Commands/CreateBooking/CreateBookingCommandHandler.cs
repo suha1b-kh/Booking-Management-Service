@@ -1,9 +1,7 @@
-using System.Text.Json;
 using BookingManagement.Application.DTOs;
 using BookingManagement.Application.Exceptions;
 using BookingManagement.Application.Interfaces;
 using BookingManagement.Domain.Entities;
-using BookingManagement.Domain.Enums;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -34,17 +32,12 @@ public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand,
             var booking = new Booking(request.ResourceId, request.UserId, request.StartDateTime, request.EndDateTime);
             await _unitOfWork.Bookings.AddAsync(booking, cancellationToken);
 
-            var dto = BookingDto.FromEntity(booking);
-            var snapshot = JsonSerializer.Serialize(dto);
-            var audit = new AuditLog(nameof(Booking), booking.Id, AuditAction.Created, request.UserId, snapshot);
-            await _unitOfWork.AuditLogs.AddAsync(audit, cancellationToken);
-
             await _unitOfWork.CommitAsync(cancellationToken);
 
             _logger.LogInformation("Booking {BookingId} created for resource {ResourceId} by {UserId}",
                 booking.Id, booking.ResourceId, booking.UserId);
 
-            return dto;
+            return BookingDto.FromEntity(booking);
         }
         catch
         {
